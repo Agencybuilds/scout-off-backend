@@ -6,7 +6,7 @@ import { getAllValidators, insertValidator, revokeValidatorRow, getValidatorByWa
 import { isValidStellarAddress } from '../utils/stellarAddress';
 import { logAuditEvent } from '../services/audit';
 import { verifyAuditChain } from '../utils/auditVerify';
-import { withdrawFees as stellarWithdrawFees, FeeWithdrawalError, FeeWithdrawalResult, pauseContractOnChain, unpauseContractOnChain, registerValidatorOnChain, ValidatorActionError } from '../services/stellar';
+import { withdrawFees as stellarWithdrawFees, FeeWithdrawalError, FeeWithdrawalResult, pauseContractOnChain, unpauseContractOnChain, registerValidatorOnChain, revokeValidatorOnChain, ValidatorActionError } from '../services/stellar';
 import { revokeToken } from '../services/tokenBlocklist';
 import config from '../config';
 import { logger } from '../utils/logger';
@@ -672,12 +672,10 @@ export async function introspectToken(req: Request, res: Response, next: NextFun
   }
 }
 
-const STELLAR_ADDRESS_RE_PUBLIC = /^G[A-Z2-7]{55}$/;
-
 export const withdrawFeesSchema = z.object({
   recipient: z
     .string()
-    .regex(STELLAR_ADDRESS_RE_PUBLIC, 'recipient must be a valid Stellar public key'),
+    .refine(isValidStellarAddress, 'recipient must be a valid Stellar public key'),
 });
 
 /**
